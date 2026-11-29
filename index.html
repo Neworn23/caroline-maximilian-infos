@@ -1,25 +1,31 @@
-const SHEET_ID = '1BqU5Dg971e6pPzkwlUQKOhPOzZot9FJDIBUFq1j_HF0';
+// Adressen (Save the Date) -> altes Sheet, RSVP -> neues Sheet
+const ADDRESS_SHEET_ID = '1BqU5Dg971e6pPzkwlUQKOhPOzZot9FJDIBUFq1j_HF0';
+const RSVP_SHEET_ID = '1bNJCCUDDMmWXxv_83RyYC4hAdy9QBFAtgGSDptYyJ0Q';
+
+const RSVP_HEADER = ['Zeitstempel','Vorname','Nachname','E-Mail','Unterkunft','Absage',
+  'Get Together',
+  'Trauung','Shuttle zur Kirche',
+  'Empfang','Shuttle Kirche → Empfang',
+  'Dinner & Dance',
+  'Post-Boda',
+  'Essenswunsch','Allergien/Anmerkungen'];
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.openById(SHEET_ID);
     const ts = Utilities.formatDate(new Date(), 'Europe/Vienna', 'dd.MM.yyyy HH:mm:ss');
-
     if (data.type === 'rsvp') {
-      let sh = ss.getSheetByName('RSVP');
-      if (!sh) {
-        sh = ss.insertSheet('RSVP');
-        sh.appendRow(['Zeitstempel','Vorname','Nachname','E-Mail','Weitere Personen','Absage',
-          'Get Together','Get Together Kinder','Trauung','Empfang','Abendessen',
-          'Post-Boda','Post-Boda Kinder','Essenswunsch','Allergien/Anmerkungen']);
-        sh.setFrozenRows(1);
-      }
-      sh.appendRow([ts, data.vorname||'', data.nachname||'', data.email||'', data.begleitung||'', data.absage||'',
-        data.getTogether||'', data.getTogetherKinder||'', data.trauung||'', data.empfang||'', data.abendessen||'',
-        data.postBoda||'', data.postBodaKinder||'', data.essen||'', data.anmerkungen||'']);
+      const sh = SpreadsheetApp.openById(RSVP_SHEET_ID).getSheets()[0];
+      if (sh.getLastRow() === 0) { sh.appendRow(RSVP_HEADER); sh.setFrozenRows(1); }
+      sh.appendRow([ts, data.vorname||'', data.nachname||'', data.email||'', data.unterkunft||'', data.absage||'',
+        data.getTogether||'',
+        data.trauung||'', data.shuttleKirche||'',
+        data.empfang||'', data.shuttleEmpfang||'',
+        data.abendessen||'',
+        data.postBoda||'',
+        data.essen||'', data.anmerkungen||'']);
     } else {
-      ss.getSheets()[0].appendRow([ts, data.vorname||'', data.nachname||'', data.email||'',
+      SpreadsheetApp.openById(ADDRESS_SHEET_ID).getSheets()[0].appendRow([ts, data.vorname||'', data.nachname||'', data.email||'',
         data.strasse||'', data.plz||'', data.stadt||'', data.land||'']);
     }
     return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
