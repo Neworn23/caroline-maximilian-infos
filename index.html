@@ -652,7 +652,7 @@
   (function(){
     const slot=document.getElementById('giftSlot');
     slot.innerHTML = GIFT_LIST_URL ? '<a class="gift-link" target="_blank" rel="noopener" href="'+GIFT_LIST_URL+'">Zur Hochzeitsliste →</a>' : '<p class="gift-soon">Den Link fügen wir in Kürze hier ein.</p>';
-    const APPS_URL='https://script.google.com/macros/s/AKfycbxiT-6ogv6cHWEU32-TdEE2IDbUojo1iTybRzniOynAsop9YfH9d3G1ZFrl29CXUQWkLw/exec';
+    const APPS_URL='https://script.google.com/macros/s/AKfycbwKqo0F8Yvb7pBMzF-ePMAkUIuDVPopNRu81a6S-d_YD8WCZ_Zz2z_V5XUcr-smVPXB/exec';
     const f=document.getElementById('rsvpForm'),msg=document.getElementById('rsvpMsg'),btn=document.getElementById('rsvpBtn');
     const q=n=>f.elements[n];
     const kidsFor={getTogether:'getTogetherKinder',postBoda:'postBodaKinder'};
@@ -673,7 +673,15 @@
         anmerkungen:yn('abendessen')?v('anmerkungen'):''};
       btn.disabled=true;
       try{
-        await fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
+        let ok=true,detail='';
+        try{
+          const r=await fetch(APPS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
+          const j=await r.json();
+          if(j.status!=='ok'){ok=false;detail=j.message||'Unbekannter Fehler';}
+        }catch(e1){
+          await fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
+        }
+        if(!ok){msg.className='err';msg.textContent='Speichern fehlgeschlagen: '+detail;btn.disabled=false;return;}
         f.reset();msg.className='ok';msg.textContent='Danke! Eure Antwort ist bei uns angekommen.';
       }catch(err){msg.className='err';msg.textContent='Das hat leider nicht geklappt. Bitte versucht es später noch einmal.';}
       btn.disabled=false;
