@@ -357,6 +357,9 @@
     .opt-sel{display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--muted)}
     #rsvpForm input.opt-wide{width:100%;max-width:none;font-size:0.85rem;padding:0.55rem 0.75rem}
     #foodBlock{display:none!important}
+    .rv.rv-off{opacity:0.4}
+    .rsvp-bg .s-rule{height:18px;margin:0.75rem 0}
+    .rsvp-bg .orn{margin-bottom:0.6rem}
   </style>
 </head>
 <body>
@@ -419,7 +422,7 @@
           <p class="day-date">Donnerstag · 27. Mai 2027</p>
           <h3 class="day-title">Get Together</h3>
           <p class="day-venue">Porxada de Sa Torre<br>Carretera Artà–Canyamel<br><a href="https://maps.google.com/?q=Porxada+de+Sa+Torre+Son+Servera" target="_blank">Google Maps →</a> · <a href="https://www.torredecanyamel.com/de/gastronomie/porxada-de-sa-torre/" target="_blank">Website →</a></p>
-          <ul class="tl"><li class="tl-item"><span class="tl-time">19:00</span><span class="tl-desc">Beginn</span></li></ul>
+          <ul class="tl"><li class="tl-item"><span class="tl-time">20:00</span><span class="tl-desc">Beginn</span></li></ul>
           <p class="day-dress"><span>Dresscode</span>Casual Chic</p>
         </div>
         <div class="day-card reveal">
@@ -458,10 +461,9 @@
 <section class="rsvp-bg" id="rsvp">
   <div class="inner">
     <svg class="orn" width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26 Q20 20 36 6"/><path d="M12 23 Q8 17 12 13 Q15 17 12 23Z"/><path d="M18 21 Q15 14 20 10 Q22 15 18 21Z"/><path d="M25 17 Q23 10 28 7 Q29 12 25 17Z"/><path d="M15 23 Q19 26 24 22 Q20 20 15 23Z"/><path d="M22 20 Q27 22 31 17 Q27 15 22 20Z"/></svg>
-    <p class="s-eyebrow reveal">Bitte antwortet bis 28. Februar 2027</p>
-    <h2 class="s-title reveal">UAWG</h2>
+        <h2 class="s-title reveal">UAWG</h2>
     <div class="s-rule reveal"></div>
-    <p class="reveal" style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem">Bitte jede Person einzeln ausfüllen. Wählt dabei jedes Event einzeln aus.</p>
+    <p class="reveal" style="color:var(--muted);font-size:0.9rem;margin-bottom:1.25rem">Bitte bis 28. Februar 2027 antworten, jede Person einzeln.</p>
     <form id="rsvpForm" class="reveal" novalidate>
       <div class="f-row"><div><label class="fl" for="f_vor">Vorname</label><input type="text" id="f_vor" name="vorname" required></div>
       <div><label class="fl" for="f_nach">Nachname</label><input type="text" id="f_nach" name="nachname" required></div></div>
@@ -469,7 +471,7 @@
       <div class="f-row one"><div><label class="fl" for="f_unt">Wo werdet ihr wohnen?</label><input type="text" id="f_unt" name="unterkunft" placeholder="Hotel / Ort, z. B. Eurotel Punta Rotja, Pula Golf Resort, Artà, Airbnb …"></div></div>
       <p class="ev-group-label">Ich bin dabei bei</p>
       <div class="rv">
-        <label class="chk rv-main"><input type="checkbox" name="getTogether" class="evchk"><span><b>Get Together</b><small>Do, 27. Mai · 19 Uhr</small></span></label>
+        <label class="chk rv-main"><input type="checkbox" name="getTogether" class="evchk"><span><b>Get Together</b><small>Do, 27. Mai · 20 Uhr</small></span></label>
         <div class="rv-opt"></div>
       </div>
       <div class="rv">
@@ -655,7 +657,19 @@
     const APPS_URL='https://script.google.com/macros/s/AKfycbwKqo0F8Yvb7pBMzF-ePMAkUIuDVPopNRu81a6S-d_YD8WCZ_Zz2z_V5XUcr-smVPXB/exec';
     const f=document.getElementById('rsvpForm'),msg=document.getElementById('rsvpMsg'),btn=document.getElementById('rsvpBtn');
     const q=n=>f.elements[n];
-    const kidsFor={getTogether:'getTogetherKinder',postBoda:'postBodaKinder'};
+
+    const evBoxes=['getTogether','trauung','empfang','abendessen','postBoda'];
+    const absBox=q('absage');
+    function syncAbsage(){
+      const off=absBox.checked;
+      document.querySelectorAll('#rsvpForm .rv').forEach(r=>r.classList.toggle('rv-off',off));
+      document.querySelectorAll('#rsvpForm .rv input,#rsvpForm .rv select').forEach(i=>{i.disabled=off;});
+    }
+    absBox.addEventListener('change',()=>{
+      if(absBox.checked){evBoxes.forEach(n=>{q(n).checked=false;});
+        document.querySelectorAll('#rsvpForm .rv input[type=checkbox],#rsvpForm .rv input[type=radio]').forEach(i=>{i.checked=false;});}
+      syncAbsage();
+    });
     f.addEventListener('submit',async e=>{
       e.preventDefault(); msg.className=''; msg.textContent='';
       const v=n=>q(n).value.trim();
@@ -682,7 +696,7 @@
           await fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
         }
         if(!ok){msg.className='err';msg.textContent='Speichern fehlgeschlagen: '+detail;btn.disabled=false;return;}
-        f.reset();msg.className='ok';msg.textContent='Danke! Eure Antwort ist bei uns angekommen.';
+        f.reset();syncAbsage();msg.className='ok';msg.textContent='Danke! Eure Antwort ist bei uns angekommen.';
       }catch(err){msg.className='err';msg.textContent='Das hat leider nicht geklappt. Bitte versucht es später noch einmal.';}
       btn.disabled=false;
     });
